@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#183d35">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ETF仓位管家">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<title>ETF仓位管家 V3.0.7</title>
+<style>
+:root{--green:#176b50;--deep:#183d35;--greenbg:#eaf4ee;--ink:#1d2a24;--muted:#718078;--line:#e2e9e4;--bg:#f4f7f5;--white:#fff;--red:#bd5148;--redbg:#faeeec;--gold:#a87522}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;font-size:14px;padding-bottom:30px}
+header{background:var(--deep);color:#fff;padding:19px max(16px,calc((100vw - 1100px)/2));}
+header .brand{display:flex;align-items:center;justify-content:space-between;gap:12px}header h1{font-size:21px;margin:0;font-weight:700}header p{margin:5px 0 0;color:#d1e1d8;font-size:12px}
+main{max-width:1100px;margin:auto;padding:16px}
+.nav{display:flex;gap:7px;overflow-x:auto;padding:4px 0 13px;position:sticky;top:0;background:var(--bg);z-index:5}
+.nav button{border:1px solid var(--line);background:#fff;color:#53635a;border-radius:22px;padding:10px 14px;white-space:nowrap;font-size:13px}
+.nav button.active{background:var(--green);border-color:var(--green);color:#fff}
+.page{display:none}.page.active{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:13px;box-shadow:0 2px 8px #193d3508}
+h2{font-size:16px;margin:0 0 13px}h3{font-size:14px;margin:16px 0 9px}
+.sub{font-size:12px;color:var(--muted);line-height:1.6;margin:-5px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.metric{background:#f6f9f7;border:1px solid #edf1ee;border-radius:11px;padding:11px;min-width:0}.metric small{display:block;color:var(--muted);font-size:11px;margin-bottom:6px}.metric strong{font-size:18px;overflow-wrap:anywhere}.metric .smallv{font-size:14px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:block;font-size:12px;color:#56665d;margin:9px 0 5px}input,select,textarea{width:100%;border:1px solid #dce5df;border-radius:9px;padding:10px 11px;background:#fff;color:var(--ink);font:inherit;min-width:0}input:focus,select:focus,textarea:focus{outline:2px solid #b7d9c7;border-color:var(--green)}
+button{cursor:pointer} .btn{border:0;border-radius:9px;background:var(--green);color:white;padding:10px 14px;font-size:13px;font-weight:600}.btn.secondary{background:#edf4ef;color:var(--green);border:1px solid #dce9df}.btn.danger{background:var(--redbg);color:var(--red)}.btn.small{padding:7px 10px;font-size:12px}.btn.block{width:100%;margin-top:12px}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.tablewrap{overflow-x:auto;width:100%;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}th,td{padding:10px 9px;border-bottom:1px solid var(--line);text-align:right}th{background:#f5f8f6;color:#58685f;font-weight:600}th:first-child,td:first-child{text-align:left}tr:last-child td{border-bottom:0}.tablewrap input{width:95px;padding:7px;font-size:12px}
+.positive{color:var(--green)}.negative{color:var(--red)}.muted{color:var(--muted)}.note{font-size:11px;line-height:1.6;color:var(--muted);margin:10px 0 0}.pill{display:inline-block;border-radius:20px;background:var(--greenbg);color:var(--green);padding:4px 8px;font-size:11px}.empty{padding:20px;text-align:center;color:var(--muted);background:#f8faf8;border-radius:10px;font-size:13px}.between{display:flex;justify-content:space-between;align-items:center;gap:8px}.result{background:#f0f7f2;border-radius:10px;padding:12px;margin-top:12px;line-height:1.8}.result b{color:var(--green)}.dangertext{color:var(--red)}.sectionline{border:0;border-top:1px solid var(--line);margin:15px 0}
+.hidden{display:none!important}.tag{font-size:11px;color:#63736a}.footer{text-align:center;color:#829087;font-size:11px;padding:20px 0}
+@media(max-width:700px){main{padding:11px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric strong{font-size:16px}.row{gap:8px}.card{padding:13px}header{padding:16px}.nav{margin:0 -2px}.nav button{padding:9px 12px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div><h1>ETF仓位管家 <span style="font-size:12px;font-weight:400;color:#c9ded2">V3.0.7</span></h1><p>投资计划 · 真实持仓 · 交易记录 · 风险收益分析</p></div><span class="pill" style="background:#31594c;color:#e6f2ea">本地数据</span></div></header>
+<main>
+<nav class="nav" id="nav">
+<button class="active" data-page="overview">总览</button><button data-page="holdings">真实持仓</button><button data-page="plans">买入计划</button><button data-page="drawdown">下行情景</button><button data-page="risk">盈亏比与仓位</button><button data-page="trades">交易记录</button><button data-page="takeprofit">止盈计划</button><button data-page="data">数据管理</button>
+</nav>
+
+<section class="page active" id="overview">
+ <div class="card"><h2>账户总览</h2><div class="row"><div><label>我的总资金（元）</label><input id="totalCapital" type="number" min="0" step="0.01" placeholder="手动输入总资金"></div><div><label>现金/可用资金（元）</label><input id="cashCapital" type="number" min="0" step="0.01" placeholder="手动输入现金余额"></div></div><button class="btn block" onclick="saveCapital()">保存账户资金</button>
+ <div class="grid" style="margin-top:13px"><div class="metric"><small>持仓当前市值</small><strong id="ovMarket">—</strong></div><div class="metric"><small>持仓成本金额</small><strong id="ovCost">—</strong></div><div class="metric"><small>浮动盈亏</small><strong id="ovUnreal">—</strong></div><div class="metric"><small>已实现盈亏</small><strong id="ovReal">—</strong></div></div>
+ <div class="grid" style="margin-top:9px"><div class="metric"><small>现金占总资金</small><strong id="ovCashPct">—</strong></div><div class="metric"><small>持仓占总资金</small><strong id="ovHoldPct">—</strong></div><div class="metric"><small>资产估算</small><strong id="ovAssets">—</strong></div><div class="metric"><small>ETF数量</small><strong id="ovCount">—</strong></div></div>
+ <p class="note">总资金、现金由你手动维护。持仓市值按当前价格×持有份额计算；资产估算=持仓市值+现金。请避免将总资金和现金重复计算。</p></div>
+ <div class="card"><div class="between"><h2>ETF持仓概览</h2><button class="btn small secondary" onclick="go('holdings')">管理持仓</button></div><div id="overviewTable"></div></div>
+ <div class="card"><h2>快速提示</h2><p class="sub">计划数据不会自动改变真实持仓。只有录入实际买卖交易，或手动调整真实持仓，才会改变实际仓位。</p><div id="lastBackup" class="note">本地保存：每次修改自动保存到当前设备浏览器。</div></div>
+</section>
+
+<section class="page" id="holdings">
+ <div class="card"><h2>添加 ETF</h2><div class="row"><div><label>ETF名称</label><input id="newName" placeholder="例如：沪深300ETF"></div><div><label>代码（可选）</label><input id="newCode" placeholder="例如：510300"></div></div><div class="row"><div><label>预计分配资金（元）</label><input id="newBudget" type="number" min="0" step="0.01" placeholder="计划给这只ETF的预算"></div><div><label>备注（可选）</label><input id="newMemo" placeholder="投资方向/策略备注"></div></div><button class="btn block" onclick="addETF()">添加ETF</button></div>
+ <div class="card"><h2>真实持仓录入</h2><p class="sub">先输入你的账户总资金，再逐只维护ETF的当前价格、成本价和实际持仓份额。预计资金是计划分配金额；实际资金按当前价格×持仓份额自动计算。</p>
+ <div class="row"><div><label>我的总资金（元）</label><input id="holdingsTotalCapital" type="number" min="0" step="0.01" placeholder="输入账户总资金"></div><div style="display:flex;align-items:end"><button class="btn block" style="margin-top:0" onclick="saveHoldingsCapital()">保存总资金</button></div></div>
+ <div id="holdingEditor"></div></div>
+ <div class="card"><h2>持仓汇总</h2><div id="holdingSummary"></div></div>
+</section>
+
+<section class="page" id="plans">
+ <div class="card"><h2>选择 ETF</h2><select id="planETF" onchange="renderPlans()"></select></div>
+ <div class="card"><h2>倒金字塔买入计划</h2><p class="sub">可直接输入目标价，也可按参考价下跌百分比换算。每档输入份额，系统计算投入金额、累计份额和模拟平均成本。</p>
+ <label>触发方式</label><select id="buyMode" onchange="toggleBuyMode()"><option value="target">直接设置目标价格</option><option value="decline">相对参考价格下跌百分比</option></select>
+ <div id="buyTarget"><label>目标买入价格（元）</label><input id="buyPrice" type="number" step="0.001" placeholder="例如 0.650"></div>
+ <div id="buyDecline" class="hidden"><div class="row"><div><label>参考基准价格（元）</label><input id="buyBase" type="number" step="0.001" placeholder="例如 0.680" oninput="previewDecline()"></div><div><label>下跌幅度（%）</label><input id="buyPct" type="number" step="0.1" placeholder="例如 5" oninput="previewDecline()"></div></div><div class="result" id="buyPreview">计划买入价格：—</div></div>
+ <div class="row"><div><label>计划买入数量（份）</label><input id="buyQty" type="number" step="1" min="1" placeholder="例如 2000"></div><div><label>阶段/备注</label><input id="buyLabel" placeholder="例如：网格第1档"></div></div><button class="btn block" onclick="addBuyPlan()">添加买入档位</button>
+ <div id="buyPlanList"></div></div>
+</section>
+
+<section class="page" id="drawdown">
+ <div class="card">
+  <h2>下行情景测算</h2>
+  <p class="sub">这是一个假设压力测试，分别比较两种情况：①不执行买入计划，只持有当前真实仓位；②价格下跌过程中，按计划价格逐档买入。每个下跌幅度只计算已经触发的买入档位，不会提前把全部计划买入计入。这里只做假设测算，不会修改真实持仓或执行交易。</p>
+  <div class="note"><b>先理解“情景基准价”：</b>默认采用ETF当前价格，买入计划价格只用于判断档位是否触发。0%表示价格停留在基准价，20%表示价格在基准价基础上再下跌20%。选择“全部ETF”时，每只ETF分别使用自己的当前价格作为基准价。</div>
+  <div class="row">
+   <div><label>测算范围</label><select id="ddETF" onchange="renderDrawdown(true)"><option value="all">全部ETF</option></select></div>
+   <div><label>自定义继续下跌幅度（%）</label><input id="ddCustomPct" type="number" min="0" max="99.9" step="0.1" placeholder="例如 35"></div>
+  </div>
+  <div id="ddBaseWrap">
+   <label>单只ETF的情景基准价格（元）</label>
+   <input id="ddBasePrice" type="number" min="0" step="0.001" placeholder="默认取ETF当前价格">
+   <p class="note">仅选择单只ETF时可以修改基准价；选择“全部ETF”时，各ETF按各自默认基准价分别测算。</p>
+  </div>
+  <div class="actions">
+   <button class="btn" onclick="calculateDrawdown()">更新测算</button>
+   <button class="btn secondary" onclick="resetDrawdownBase()">恢复默认基准价</button>
+  </div>
+ </div>
+ <div id="ddSummary"></div>
+ <div class="card">
+  <h2>继续下跌时的盈亏情景：不买入 vs 按计划分批买入</h2>
+  <div id="ddScenarioTable"><div class="empty">请先添加ETF并设置真实持仓或买入计划。</div></div>
+  <p class="note">计算口径：①“不买入”只计算当前真实持仓；②“按计划买入”只计入模拟价格下跌到该档位时已经触发的买入档位，未触发档位不计入；③买入后浮盈亏 = 买入后总市值 −（当前真实持仓成本 + 已触发档位投入金额）；④“新增买入部分浮盈亏”=买入后浮盈亏 − 不买入浮盈亏。按计划价格假设成交，未计手续费、滑点，实际成交可能不同。下行情景不是最大亏损上限，ETF仍可能继续下跌。</p>
+ </div>
+ <div class="card">
+  <h2>各ETF测算基础</h2>
+  <div id="ddBreakdown"><div class="empty">暂无可测算的ETF。</div></div>
+  <p class="note">本表中的“全部计划买入金额”及“全部档位成交后平均成本”是假设所有买入档位最终全部成交时的汇总值；下行情景表中的现金余额则按每个情景已经触发的档位分别扣减。请先在总览页维护真实可用现金。</p>
+ </div>
+</section>
+
+<section class="page" id="risk">
+ <div class="card">
+  <h2>单笔交易盈亏比与凯利仓位</h2>
+  <p class="sub">只评估这一笔计划交易。根据预估胜率、潜在盈利空间和参考下跌空间，计算全凯利与半凯利的理论仓位，并同时显示现金账户可执行的投入金额。</p>
+  <div class="row">
+   <div><label>账户总资金（元）</label><input id="kellyCapital" type="number" min="0" step="0.01" placeholder="例如 20000"></div>
+   <div><label>预估胜率（%）</label><input id="kellyWin" type="number" min="0" max="100" step="0.1" placeholder="例如 50"></div>
+  </div>
+  <div class="row">
+   <div><label>计划买入价格（元）</label><input id="rrEntry" type="number" min="0" step="0.001" placeholder="例如 0.680"></div>
+   <div><label>参考退出价格（元）</label><input id="rrRisk" type="number" min="0" step="0.001" placeholder="例如 0.616"></div>
+  </div>
+  <div><label>目标价格（元）</label><input id="rrTarget" type="number" min="0" step="0.001" placeholder="例如 0.752"></div>
+  <button class="btn block" onclick="calcKelly()">计算盈亏比与全凯利／半凯利</button>
+  <div id="kellyResult"></div>
+  <div class="note">读数说明：理论仓位超过100%，表示纯数学模型对应的资金敞口超过账户本金，并不代表建议加杠杆；本工具按不融资的现金账户计算，实际投入金额最高不超过账户总资金。若原始凯利风险比例为负或为0，说明当前预估胜率与盈亏比未形成正的期望收益，模型不提供正仓位。计算未计手续费、税费、滑点及跳空风险，结果仅供测算参考。</div>
+ </div>
+</section>
+
+<section class="page" id="trades">
+ <div class="card"><h2>新增实际交易记录</h2><p class="sub">只记录真实发生的成交，不是计划委托。录入卖出时按移动平均成本法估算已实现盈亏。</p>
+ <div class="row"><div><label>交易日期</label><input id="tradeDate" type="date"></div><div><label>ETF</label><select id="tradeETF"></select></div></div>
+ <div class="row"><div><label>交易类型</label><select id="tradeType"><option value="buy">买入</option><option value="sell">卖出</option></select></div><div><label>成交价格（元）</label><input id="tradePrice" type="number" step="0.001"></div></div>
+ <div class="row"><div><label>成交数量（份）</label><input id="tradeQty" type="number" step="1"></div><div><label>手续费（元，可选）</label><input id="tradeFee" type="number" step="0.01" value="0"></div></div>
+ <label>备注（可选）</label><input id="tradeMemo" placeholder="交易原因/备注"><button class="btn block" onclick="addTrade()">保存实际交易</button><div id="tradePreview" class="note"></div></div>
+ <div class="card"><div class="between"><h2>交易流水</h2><span class="pill">按日期倒序</span></div><div id="tradeList"></div></div>
+</section>
+
+<section class="page" id="takeprofit">
+ <div class="card"><h2>选择 ETF</h2><select id="tpETF" onchange="renderTakeProfit()"></select></div>
+ <div class="card"><h2>分批止盈计划</h2><p class="sub">输入目标卖出价格和卖出份额。按当前真实持仓平均成本估算每档盈亏；计划不会自动执行，也不会改变真实持仓。</p>
+ <div class="row"><div><label>目标卖出价格（元）</label><input id="tpPrice" type="number" step="0.001"></div><div><label>计划卖出数量（份）</label><input id="tpQty" type="number" step="1"></div></div><button class="btn block" onclick="addTP()">添加止盈档位</button><div id="tpList"></div></div>
+</section>
+
+<section class="page" id="data">
+ <div class="card"><h2>数据同步</h2><p class="sub">使用 JSON 文件在电脑与 iPhone 之间手动传输。可通过 LocalSend 在同一 Wi-Fi 下发送文件，不需要云服务器。</p>
+ <div class="result"><b>电脑 → 手机：</b>导出完整 JSON → LocalSend 发送到 iPhone → 保存到「文件」App → 在本页导入。<hr class="sectionline"><b>手机 → 电脑：</b>手机导出 JSON → LocalSend 发送到电脑 → 在电脑本页导入。</div>
+ <div class="actions"><button class="btn" onclick="exportJSON()">导出完整数据 JSON</button><button class="btn secondary" onclick="document.getElementById('importFile').click()">导入 JSON 数据</button><input class="hidden" type="file" id="importFile" accept=".json,application/json" onchange="importJSON(event)"></div>
+ <p class="note">导入采用“整份数据替换”方式。导入前软件会自动下载当前设备的 JSON 备份，避免误覆盖。请先确保导入的是最新文件；不要在两台设备分别修改后直接互相覆盖。</p></div>
+ <div class="card"><h2>Excel / CSV 导出</h2><p class="sub">导出多工作表 Excel 兼容文件，或单独导出 CSV。Excel 文件采用 Spreadsheet XML 格式，Excel 可直接打开。</p>
+ <button class="btn block" onclick="exportWorkbook()">导出完整投资报表（Excel）</button>
+ <div class="actions"><button class="btn secondary" onclick="exportCSV('holdings')">导出真实持仓 CSV</button><button class="btn secondary" onclick="exportCSV('trades')">导出交易记录 CSV</button><button class="btn secondary" onclick="exportCSV('plans')">导出买入计划 CSV</button><button class="btn secondary" onclick="exportCSV('takeprofit')">导出止盈计划 CSV</button></div></div>
+ <div class="card"><h2>本机数据状态</h2><div id="dataStatus" class="note"></div><button class="btn danger block" onclick="clearAll()">清空本机全部数据</button><p class="note">清空操作不可撤销，请务必先导出 JSON 备份。</p></div>
+</section>
+<div class="footer">ETF仓位管家 V3.0.7 · 本地保存 · 手动同步 · 不连接券商</div>
+</main>
+<script>
+const KEY='etf_manager_v30';
+const $=id=>document.getElementById(id);
+const num=v=>Number(v)||0;
+const money=v=>(Number(v)||0).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt=v=>(Number(v)||0).toLocaleString('zh-CN',{maximumFractionDigits:3});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+let state=load();
+function fresh(){return {version:3,totalCapital:0,cash:0,etfs:[],trades:[],lastBackup:null,updatedAt:new Date().toISOString()}}
+function load(){try{return Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return fresh()}}
+function save(){state.updatedAt=new Date().toISOString();localStorage.setItem(KEY,JSON.stringify(state));renderAll()}
+function go(page){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===page));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));if(page==='plans')renderPlans();if(page==='drawdown')renderDrawdown();if(page==='takeprofit')renderTakeProfit();window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
+function selectedETF(id){return state.etfs.find(e=>e.id===(id||$('planETF')?.value||''))||state.etfs[0]}
+function addETF(){let name=$('newName').value.trim();if(!name)return alert('请填写ETF名称');let e={id:'e'+Date.now()+Math.random().toString(16).slice(2,6),name,code:$('newCode').value.trim(),budget:num($('newBudget').value),memo:$('newMemo').value,price:0,cost:0,qty:0,realized:0,buyPlans:[],tpPlans:[]};state.etfs.push(e);$('newName').value=$('newCode').value=$('newBudget').value=$('newMemo').value='';save();go('holdings')}
+function removeETF(id){if(!confirm('删除ETF及其关联计划？交易流水不会自动删除。'))return;state.etfs=state.etfs.filter(e=>e.id!==id);save()}
+function saveCapital(){state.totalCapital=num($('totalCapital').value);state.cash=num($('cashCapital').value);save();alert('账户资金已保存')}
+function renderSelectors(){['planETF','tradeETF','tpETF'].forEach(id=>{let el=$(id),old=el.value;el.innerHTML=state.etfs.map(e=>`<option value="${e.id}">${esc(e.name)} ${e.code?'('+esc(e.code)+')':''}</option>`).join('');if(state.etfs.some(e=>e.id===old))el.value=old})}
+function renderOverview(){let market=0,cost=0,real=state.etfs.reduce((s,e)=>s+num(e.realized),0);state.etfs.forEach(e=>{market+=num(e.price)*num(e.qty);cost+=num(e.cost)*num(e.qty)});let unreal=market-cost,assets=market+num(state.cash),total=num(state.totalCapital);
+$('totalCapital').value=state.totalCapital||'';$('cashCapital').value=state.cash||'';
+$('ovMarket').textContent=money(market);$('ovCost').textContent=money(cost);$('ovUnreal').textContent=(unreal>=0?'+':'')+money(unreal);$('ovUnreal').className=unreal>=0?'positive':'negative';$('ovReal').textContent=(real>=0?'+':'')+money(real);$('ovReal').className=real>=0?'positive':'negative';$('ovCashPct').textContent=total?((state.cash/total)*100).toFixed(1)+'%':'—';$('ovHoldPct').textContent=total?((market/total)*100).toFixed(1)+'%':'—';$('ovAssets').textContent=money(assets);$('ovCount').textContent=state.etfs.length;
+$('overviewTable').innerHTML=state.etfs.length?`<div class="tablewrap"><table><tr><th>ETF</th><th>当前价</th><th>持仓份额</th><th>成本价</th><th>市值</th><th>浮动盈亏</th><th>占总资金</th></tr>${state.etfs.map(e=>{let mv=num(e.price)*num(e.qty),u=mv-num(e.cost)*num(e.qty);return `<tr><td>${esc(e.name)}</td><td>${fmt(e.price)}</td><td>${fmt(e.qty)}</td><td>${fmt(e.cost)}</td><td>${money(mv)}</td><td class="${u>=0?'positive':'negative'}">${u>=0?'+':''}${money(u)}</td><td>${total?(mv/total*100).toFixed(1)+'%':'—'}</td></tr>`}).join('')}</table></div>`:'<div class="empty">先到「真实持仓」添加ETF。</div>';
+}
+function saveHoldingsCapital(){let v=num($('holdingsTotalCapital').value);if(v<0)return alert('请输入有效的总资金');state.totalCapital=v;save();alert('总资金已保存')}
+function renderHoldings(){ $('holdingsTotalCapital').value=state.totalCapital||'';let box=$('holdingEditor');box.innerHTML=state.etfs.length?`<div class="tablewrap"><table><tr><th>ETF</th><th>当前价格</th><th>成本价</th><th>持仓份额</th><th>预计资金</th><th>预计占比</th><th>实际资金/当前市值</th><th>实际占比</th><th>操作</th></tr>${state.etfs.map(e=>{let mv=num(e.price)*num(e.qty),expectedPct=state.totalCapital?num(e.budget)/state.totalCapital*100:0,actualPct=state.totalCapital?mv/state.totalCapital*100:0;return `<tr><td>${esc(e.name)}<div class="tag">${esc(e.code||'')}</div></td><td><input data-field="price" data-id="${e.id}" type="number" step="0.001" value="${e.price||''}"></td><td><input data-field="cost" data-id="${e.id}" type="number" step="0.001" value="${e.cost||''}"></td><td><input data-field="qty" data-id="${e.id}" type="number" step="1" value="${e.qty||''}"></td><td>${money(e.budget)}</td><td>${state.totalCapital?expectedPct.toFixed(1)+'%':'—'}</td><td><b>${money(mv)}</b></td><td>${state.totalCapital?actualPct.toFixed(1)+'%':'—'}</td><td><button class="btn small danger" onclick="removeETF('${e.id}')">删除</button></td></tr>`}).join('')}</table></div><button class="btn block" onclick="saveHoldingInputs()">保存真实持仓修改</button><p class="note">实际资金=当前价格×持仓份额；持仓成本金额=成本价×持仓份额。预计占比和实际占比均以你输入的总资金为分母。</p>`:'<div class="empty">尚未添加ETF。</div>';
+let market=state.etfs.reduce((s,e)=>s+num(e.price)*num(e.qty),0),cost=state.etfs.reduce((s,e)=>s+num(e.cost)*num(e.qty),0),budget=state.etfs.reduce((s,e)=>s+num(e.budget),0);$('holdingSummary').innerHTML=`<div class="grid"><div class="metric"><small>账户总资金</small><strong>${money(state.totalCapital)}</strong></div><div class="metric"><small>预计资金合计</small><strong>${money(budget)}</strong></div><div class="metric"><small>实际资金/当前市值</small><strong>${money(market)}</strong></div><div class="metric"><small>实际投入成本</small><strong>${money(cost)}</strong></div></div><div class="grid" style="margin-top:9px"><div class="metric"><small>预计资金总占比</small><strong>${state.totalCapital?(budget/state.totalCapital*100).toFixed(1)+'%':'—'}</strong></div><div class="metric"><small>实际持仓总占比</small><strong>${state.totalCapital?(market/state.totalCapital*100).toFixed(1)+'%':'—'}</strong></div><div class="metric"><small>持仓浮动盈亏</small><strong class="${market-cost>=0?'positive':'negative'}">${market-cost>=0?'+':''}${money(market-cost)}</strong></div><div class="metric"><small>持仓ETF数量</small><strong>${state.etfs.length}</strong></div></div>`}
+function saveHoldingInputs(){document.querySelectorAll('#holdingEditor input[data-field]').forEach(inp=>{let e=state.etfs.find(x=>x.id===inp.dataset.id);if(e)e[inp.dataset.field]=num(inp.value)});save();alert('真实持仓已更新')}
+function renderPlans(){renderSelectors();let e=selectedETF($('planETF')?.value);$('buyPlanList').innerHTML=e&&e.buyPlans.length?renderBuyPlanTable(e):'<div class="empty">还没有买入计划档位。</div>'}
+function toggleBuyMode(){let d=$('buyMode').value==='decline';$('buyTarget').classList.toggle('hidden',d);$('buyDecline').classList.toggle('hidden',!d)}
+function previewDecline(){let b=num($('buyBase').value),p=num($('buyPct').value),v=b>0&&p>=0&&p<100?b*(1-p/100):0;$('buyPreview').innerHTML=v?`计划买入价格：<b>${fmt(v)} 元</b>`:'计划买入价格：—'}
+function addBuyPlan(){let e=selectedETF($('planETF').value);if(!e)return alert('请先添加ETF');let mode=$('buyMode').value,price=0,base=0,pct=0;if(mode==='target')price=num($('buyPrice').value);else{base=num($('buyBase').value);pct=num($('buyPct').value);price=base*(1-pct/100);if(base<=0||pct<0||pct>=100)return alert('请填写有效参考价和下跌幅度')}let qty=num($('buyQty').value);if(price<=0||qty<=0||!Number.isInteger(qty))return alert('请输入有效价格和整数份额');e.buyPlans.push({id:'b'+Date.now(),price,qty,label:$('buyLabel').value.trim(),mode,base,pct});$('buyQty').value=$('buyLabel').value='';save();renderPlans()}
+function renderBuyPlanTable(e){let ps=[...e.buyPlans].sort((a,b)=>b.price-a.price),q=num(e.qty),cost=q*num(e.cost),sum=0,rows='';ps.forEach(p=>{q+=num(p.qty);cost+=num(p.qty)*num(p.price);sum+=num(p.qty)*num(p.price);rows+=`<tr><td>${esc(p.label||'买入档位')}</td><td>${p.mode==='decline'?fmt(p.base)+'下跌'+fmt(p.pct)+'%':'目标价'}</td><td>${fmt(p.price)}</td><td>${fmt(p.qty)}</td><td>${money(p.qty*p.price)}</td><td>${fmt(q)}</td><td>${fmt(q?cost/q:0)}</td><td><button class="btn small danger" onclick="delBuy('${e.id}','${p.id}')">删除</button></td></tr>`});return `<div class="grid" style="margin-top:12px"><div class="metric"><small>计划加仓份额</small><strong>${fmt(sum)}</strong></div><div class="metric"><small>计划投入金额</small><strong>${money(sum?e.buyPlans.reduce((s,p)=>s+p.qty*p.price,0):0)}</strong></div><div class="metric"><small>计划后总份额</small><strong>${fmt(q)}</strong></div><div class="metric"><small>计划后平均成本</small><strong>${fmt(q?cost/q:0)}</strong></div></div><h3>买入档位明细</h3><div class="tablewrap"><table><tr><th>阶段</th><th>触发条件</th><th>计划价格</th><th>数量</th><th>投入</th><th>累计份额</th><th>累计成本</th><th></th></tr>${rows}</table></div>`}
+function delBuy(eid,pid){let e=state.etfs.find(x=>x.id===eid);e.buyPlans=e.buyPlans.filter(p=>p.id!==pid);save();renderPlans()}
+function calcRR(){let a=num($('rrEntry').value),r=num($('rrRisk').value),t=num($('rrTarget').value),q=num($('rrQty').value);if(a<=0||r<0||t<=0||q<=0||a<=r||t<=a)return $('rrResult').innerHTML='<div class="result dangertext">请检查输入：参考风险价格应低于入场价，目标价应高于入场价。</div>';let down=(a-r)/a*100,up=(t-a)/a*100,loss=(a-r)*q,gain=(t-a)*q,ratio=(t-a)/(a-r);$('rrResult').innerHTML=`<div class="result"><div>参考上涨空间：<b>${up.toFixed(2)}%</b>，潜在盈利：<b>${money(gain)} 元</b></div><div>参考下跌空间：<b>${down.toFixed(2)}%</b>，潜在亏损：<b>${money(loss)} 元</b></div><div>区间盈亏比：<b>1 : ${ratio.toFixed(2)}</b></div><div class="note">按入场价至目标价、入场价至参考风险价计算，未计手续费；参考风险价不等于强制止损。</div></div>`}
+function calcKelly(){
+ let capital=num($('kellyCapital').value),
+     winInput=$('kellyWin').value.trim(),
+     p=num(winInput)/100,
+     entry=num($('rrEntry').value),
+     exitPrice=num($('rrRisk').value),
+     target=num($('rrTarget').value),
+     out=$('kellyResult');
+ if(capital<=0||winInput===''||p<0||p>1||entry<=0||exitPrice<0||exitPrice>=entry||target<=entry){
+   out.innerHTML='<div class="result dangertext">请检查输入：总资金和买入价须大于0；请填写0%至100%的预估胜率；参考退出价须低于买入价，目标价须高于买入价。</div>';
+   return;
+ }
+ let upside=(target-entry)/entry,
+     downside=(entry-exitPrice)/entry,
+     b=upside/downside,
+     rawRiskFraction=p-(1-p)/b,
+     expectedPerRisk=p*b-(1-p),
+     breakEvenWin=1/(1+b),
+     fullRaw=rawRiskFraction>0?rawRiskFraction/downside:0,
+     halfRaw=fullRaw/2;
+ function pct(v){return (v*100).toFixed(2)+'%'}
+ let header=`<div class="result">
+   <div>潜在上涨空间：<b>${pct(upside)}</b></div>
+   <div>参考下跌空间：<b>${pct(downside)}</b></div>
+   <div>盈亏比：<b>1 : ${b.toFixed(2)}</b></div>
+   <div>预估胜率：<b>${pct(p)}</b></div>
+   <div>盈亏平衡胜率：<b>${pct(breakEvenWin)}</b></div>
+   <hr>
+   <div>原始凯利风险比例：<b class="${rawRiskFraction>=0?'positive':'negative'}">${pct(rawRiskFraction)}</b></div>
+   <div>单位风险期望收益：<b class="${expectedPerRisk>=0?'positive':'negative'}">${pct(expectedPerRisk)}</b></div>
+   <p class="note">原始凯利风险比例 = 预估胜率 − (1 − 预估胜率) ÷ 盈亏比；理论投入仓位 = 原始凯利风险比例 ÷ 参考下跌空间。单位风险期望收益以“到参考退出价的预计亏损金额”为1个风险单位。</p>
+ </div>`;
+ if(fullRaw<=0){
+   out.innerHTML=header+`<div class="result" style="margin-top:10px"><b>当前参数下，凯利模型不给出正仓位。</b><p>预估胜率低于或等于盈亏平衡胜率，单位风险期望收益不为正；理论投入仓位按0%处理。请重新评估胜率、目标价和参考退出价，不要把0%理解为需要补足的仓位。</p></div>`;
+   return;
+ }
+ function resultCard(title,theoretical){
+   let actualAllocation=Math.min(theoretical,1),
+       theoreticalAmount=capital*theoretical,
+       actualAmount=capital*actualAllocation,
+       loss=actualAmount*downside,
+       profit=actualAmount*upside,
+       overOne=theoretical>1;
+   return `<div class="result" style="margin-top:10px">
+     <div class="between"><b>${title}</b><span class="pill">现金账户投入 ${pct(actualAllocation)}</span></div>
+     <div class="grid" style="margin-top:9px">
+       <div class="metric"><small>理论投入仓位</small><strong>${pct(theoretical)}</strong></div>
+       <div class="metric"><small>理论资金敞口</small><strong>${money(theoreticalAmount)} 元</strong></div>
+       <div class="metric"><small>现金账户实际投入</small><strong>${money(actualAmount)} 元</strong></div>
+       <div class="metric"><small>到参考退出价预计亏损</small><strong class="negative">-${money(loss)} 元</strong></div>
+       <div class="metric"><small>到目标价预计盈利</small><strong class="positive">+${money(profit)} 元</strong></div>
+     </div>
+     ${overOne?`<p class="note dangertext">理论资金敞口相当于账户资金的${theoretical.toFixed(2)}倍，数学上需要杠杆才能达到；这里不建议据此融资或借钱，现金账户实际投入已封顶为100%。</p>`:''}
+   </div>`;
+ }
+ out.innerHTML=header+resultCard('全凯利',fullRaw)+resultCard('半凯利',halfRaw);
+}
+function calcPositionBudget(){let c=num($('posCapital').value),p=num($('posPct').value),v=num($('posPrice').value);if(c<=0||p<=0||p>100||v<=0)return $('posBudgetResult').innerHTML='<div class="result">请输入有效总资金、比例和价格。</div>';let amount=c*p/100,q=Math.floor(amount/v/100)*100,actual=q*v;$('posBudgetResult').innerHTML=`<div class="result">计划投入上限：<b>${money(amount)} 元</b><br>按100份整数计算：<b>${fmt(q)} 份</b><br>实际预计投入：<b>${money(actual)} 元</b><br>占总资金：<b>${(actual/c*100).toFixed(2)}%</b></div>`}
+function calcPositionRisk(){let c=num($('riskCapital').value),p=num($('riskPct').value),a=num($('riskEntry').value),r=num($('riskStop').value);if(c<=0||p<=0||p>100||a<=r||r<0)return $('posRiskResult').innerHTML='<div class="result">请输入有效数据，入场价应高于参考风险价格。</div>';let maxLoss=c*p/100,per=a-r,q=Math.floor(maxLoss/per/100)*100,amount=q*a;$('posRiskResult').innerHTML=`<div class="result">单笔风险预算：<b>${money(maxLoss)} 元</b><br>每份参考风险：<b>${fmt(per)} 元</b><br>理论份额上限：<b>${fmt(q)} 份</b><br>对应投入金额：<b>${money(amount)} 元</b><br>占总资金：<b>${(amount/c*100).toFixed(2)}%</b></div>`}
+function addTrade(){let e=state.etfs.find(x=>x.id===$('tradeETF').value),type=$('tradeType').value,date=$('tradeDate').value||today(),price=num($('tradePrice').value),qty=num($('tradeQty').value),fee=num($('tradeFee').value);if(!e||price<=0||qty<=0||!Number.isInteger(qty))return alert('请填写有效ETF、价格和整数份额');let realized=0;if(type==='buy'){let oldCost=num(e.cost)*num(e.qty),newQty=num(e.qty)+qty;e.cost=(oldCost+qty*price+fee)/newQty;e.qty=newQty;state.cash-=qty*price+fee}else{if(qty>e.qty)return alert('卖出数量不能超过当前持仓');realized=qty*(price-e.cost)-fee;e.qty-=qty;if(e.qty===0)e.cost=0;e.realized=num(e.realized)+realized;state.cash+=qty*price-fee}state.trades.push({id:'t'+Date.now(),etfId:e.id,name:e.name,type,date,price,qty,fee,realized,memo:$('tradeMemo').value.trim()});$('tradePrice').value=$('tradeQty').value=$('tradeMemo').value='';$('tradeFee').value='0';save();renderTrades();alert('交易记录已保存，真实持仓已更新')}
+
+function drawdownDefaultBase(e){
+ // 下行情景的基准价应优先采用当前市场价格；买入档位只作为触发条件，不应反过来把最低买入价当作起始基准价。
+ let current=num(e.price);
+ if(current>0)return current;
+ let ps=(e.buyPlans||[]).map(p=>num(p.price)).filter(v=>v>0);
+ return ps.length?Math.max(...ps):0;
+}
+function getDrawdownPositions(){
+ let scope=$('ddETF')?.value||'all';
+ let selected=scope==='all'?state.etfs:state.etfs.filter(e=>e.id===scope);
+ return selected.map(e=>{
+   let plans=(e.buyPlans||[]).map(p=>({
+     id:p.id,label:p.label||'买入档位',price:num(p.price),qty:num(p.qty)
+   })).filter(p=>p.price>0&&p.qty>0).sort((a,b)=>b.price-a.price);
+   let plannedQty=plans.reduce((s,p)=>s+p.qty,0);
+   let plannedCost=plans.reduce((s,p)=>s+p.price*p.qty,0);
+   let actualQty=num(e.qty);
+   let actualCost=num(e.cost)*actualQty;
+   let totalQty=actualQty+plannedQty;
+   let totalCost=actualCost+plannedCost;
+   let base=drawdownDefaultBase(e);
+   if(scope!=='all' && $('ddBasePrice') && num($('ddBasePrice').value)>0)base=num($('ddBasePrice').value);
+   return {
+     id:e.id,name:e.name,code:e.code||'',price:num(e.price),cost:num(e.cost),
+     actualQty,actualCost,actualMarket:num(e.price)*actualQty,
+     actualUnrealized:num(e.price)*actualQty-actualCost,
+     plannedQty,plannedCost,totalQty,totalCost,
+     averageCost:totalQty>0?totalCost/totalQty:0,
+     basePrice:base,plansCount:plans.length,plans
+   };
+ }).filter(x=>(x.actualQty>0||x.plannedQty>0) && x.basePrice>0);
+}
+function renderDrawdown(resetBase=false){
+ let sel=$('ddETF');
+ if(!sel)return;
+ let old=sel.value;
+ sel.innerHTML='<option value="all">全部ETF</option>'+state.etfs.map(e=>`<option value="${e.id}">${esc(e.name)} ${e.code?'('+esc(e.code)+')':''}</option>`).join('');
+ if(old==='all'||state.etfs.some(e=>e.id===old))sel.value=old||'all';
+ else sel.value='all';
+ let scope=sel.value;
+ $('ddBaseWrap').classList.toggle('hidden',scope==='all');
+ if(scope!=='all'){
+   let e=state.etfs.find(x=>x.id===scope);
+   if(e){
+     let current=num($('ddBasePrice').value);
+     if(resetBase || current<=0)$('ddBasePrice').value=drawdownDefaultBase(e)||'';
+   }
+ } else {
+   $('ddBasePrice').value='';
+ }
+ calculateDrawdown();
+}
+function resetDrawdownBase(){
+ let scope=$('ddETF').value;
+ if(scope==='all')return;
+ let e=state.etfs.find(x=>x.id===scope);
+ $('ddBasePrice').value=e?(drawdownDefaultBase(e)||''):'';
+ calculateDrawdown();
+}
+function calculateDrawdown(){
+ let positions=getDrawdownPositions();
+ let summary=$('ddSummary'),table=$('ddScenarioTable'),detail=$('ddBreakdown');
+ if(!positions.length){
+   summary.innerHTML='';
+   table.innerHTML='<div class="empty">暂无可测算数据。请先在「真实持仓」录入持仓，或在「买入计划」添加至少一档计划。</div>';
+   detail.innerHTML='<div class="empty">暂无可测算的ETF。</div>';
+   return;
+ }
+ let totalActualCost=positions.reduce((s,x)=>s+x.actualCost,0);
+ let totalActualMarket=positions.reduce((s,x)=>s+x.actualMarket,0);
+ let totalActualUnreal=totalActualMarket-totalActualCost;
+ let totalPlannedCost=positions.reduce((s,x)=>s+x.plannedCost,0);
+ let totalPostCost=positions.reduce((s,x)=>s+x.totalCost,0);
+ let currentCash=num(state.cash),cashAfter=currentCash-totalPlannedCost;
+ let one=positions.length===1;
+ let scope=$('ddETF').value;
+ let custom=num($('ddCustomPct').value);
+ let drops=[0,5,10,15,20,30];
+ if(custom>0&&custom<100&&!drops.some(x=>Math.abs(x-custom)<0.0001))drops.push(custom);
+ drops.sort((a,b)=>a-b);
+ summary.innerHTML=`<div class="card">
+   <h2>${scope==='all'?'全部ETF':'单只ETF'}：持仓与买入计划基础</h2>
+   <div class="grid">
+    <div class="metric"><small>当前真实持仓成本</small><strong>${money(totalActualCost)} 元</strong></div>
+    <div class="metric"><small>当前真实持仓浮盈亏</small><strong class="${totalActualUnreal>=0?'positive':'negative'}">${totalActualUnreal>=0?'+':''}${money(totalActualUnreal)} 元</strong></div>
+    <div class="metric"><small>全部计划买入金额</small><strong>${money(totalPlannedCost)} 元</strong></div>
+    <div class="metric"><small>全部档位成交后总成本</small><strong>${money(totalPostCost)} 元</strong></div>
+   </div>
+   <div class="grid" style="margin-top:9px">
+    ${one?`<div class="metric"><small>全部档位成交后总份额</small><strong>${fmt(positions[0].totalQty)}</strong></div><div class="metric"><small>全部档位成交后平均成本</small><strong>${fmt(positions[0].averageCost)} 元</strong></div>`:`<div class="metric"><small>纳入测算ETF数量</small><strong>${positions.length}</strong></div><div class="metric"><small>各ETF基准价</small><strong>见下方明细</strong></div>`}
+    <div class="metric"><small>当前可用现金</small><strong>${money(currentCash)} 元</strong></div>
+    <div class="metric"><small>全部档位成交后现金</small><strong class="${cashAfter<0?'negative':''}">${money(cashAfter)} 元</strong></div>
+   </div>
+   ${cashAfter<0?'<p class="note dangertext">注意：当前录入的现金不足以覆盖全部买入计划。下方各情景会分别显示已触发档位的累计投入及现金估算。</p>':''}
+   ${currentCash===0&&totalPlannedCost>0?'<p class="note">总览页当前现金余额为0；如果尚未录入真实可用现金，现金余额估算暂不具参考意义。</p>':''}
+   <p class="note">本区的全部计划金额及计划后成本，仅表示所有档位最终全部成交时的汇总结果；不代表每一个下跌情景都已买入全部档位。</p>
+  </div>`;
+ let rows=drops.map(pct=>{
+   let noBuyMarket=0,noBuyPnl=0,planMarket=0,planPnl=0,planCost=0,planQty=0,triggeredLabels=[];
+   positions.forEach(x=>{
+     let scenarioPrice=x.basePrice*(1-pct/100);
+     let baseMarket=x.actualQty*scenarioPrice;
+     let basePnl=baseMarket-x.actualCost;
+     noBuyMarket+=baseMarket;
+     noBuyPnl+=basePnl;
+
+     // 下跌到某一情景价时，计划买入价不低于该情景价的档位视为已触发。
+     // 因为价格是从基准价向下运行，低于情景价的档位尚未触及。
+     let filled=x.plans.filter(p=>p.price>=scenarioPrice-1e-9);
+     let filledQty=filled.reduce((s,p)=>s+p.qty,0);
+     let filledCost=filled.reduce((s,p)=>s+p.qty*p.price,0);
+     let afterQty=x.actualQty+filledQty;
+     let afterCost=x.actualCost+filledCost;
+     planMarket+=afterQty*scenarioPrice;
+     planPnl+=afterQty*scenarioPrice-afterCost;
+     planCost+=afterCost;
+     planQty+=afterQty;
+     if(filled.length){
+       let label=one
+         ? filled.map(p=>`${esc(p.label)}(${fmt(p.price)})`).join('、')
+         : `${esc(x.name)}：${filled.length}档`;
+       triggeredLabels.push(label);
+     }
+   });
+   let extraPnl=planPnl-noBuyPnl;
+   let noBuyPct=totalActualCost?noBuyPnl/totalActualCost*100:null;
+   let planPct=planCost?planPnl/planCost*100:null;
+   let cashRemaining=currentCash-(planCost-totalActualCost);
+   let scenarioPrice=one?(positions[0].basePrice*(1-pct/100)).toFixed(4)+' 元':'各ETF分别计算';
+   let triggered=triggeredLabels.length?triggeredLabels.join('；'):'未触发';
+   let afterQtyText=one?fmt(planQty):'分ETF见下方';
+   let afterAvgText=one?(planQty?fmt(planCost/planQty):'—')+' 元':'分ETF见下方';
+   return `<tr>
+     <td>${pct.toFixed(1)}%</td>
+     <td>${scenarioPrice}</td>
+     <td class="${noBuyPnl>=0?'positive':'negative'}">${noBuyPnl>=0?'+':''}${money(noBuyPnl)} 元<br><small>${noBuyPct===null?'收益率 —':(noBuyPct>=0?'+':'')+noBuyPct.toFixed(2)+'%'}</small></td>
+     <td>${triggered}</td>
+     <td>${money(planCost-totalActualCost)} 元</td>
+     <td>${afterQtyText}</td>
+     <td>${afterAvgText}</td>
+     <td class="${planPnl>=0?'positive':'negative'}">${planPnl>=0?'+':''}${money(planPnl)} 元<br><small>${planPct===null?'收益率 —':(planPct>=0?'+':'')+planPct.toFixed(2)+'%'}</small></td>
+     <td class="${extraPnl>=0?'positive':'negative'}">${extraPnl>=0?'+':''}${money(extraPnl)} 元</td>
+     <td class="${cashRemaining<0?'negative':''}">${money(cashRemaining)} 元</td>
+   </tr>`;
+ }).join('');
+ table.innerHTML=`<div class="tablewrap"><table>
+   <tr><th>相对基准价下跌</th><th>模拟价格</th><th>不买入：盈亏（金额/现有成本收益率）</th><th>已触发买入档位</th><th>累计买入金额</th><th>买入后总份额</th><th>买入后平均成本</th><th>买入后：盈亏（金额/买入后总成本收益率）</th><th>新增买入部分盈亏</th><th>现金余额估算</th></tr>
+   ${rows}
+ </table></div>
+ <p class="note">“新增买入部分盈亏”=“买入后总盈亏”−“不买入：现有持仓盈亏”，用于观察新增买入部分对当前浮盈亏的影响。买入后平均成本按当前真实持仓成本与已触发档位投入计算；全部ETF合并时不跨ETF计算平均成本。</p>`;
+ let missing=state.etfs.filter(e=>{
+   let q=num(e.qty)+(e.buyPlans||[]).reduce((s,p)=>s+num(p.qty),0);
+   return q>0 && drawdownDefaultBase(e)<=0 && ($('ddETF').value==='all'||$('ddETF').value===e.id);
+ });
+ detail.innerHTML=`<div class="tablewrap"><table><tr><th>ETF</th><th>当前真实持仓份额</th><th>当前真实持仓成本</th><th>基准价格</th><th>全部计划买入份额</th><th>全部计划买入金额</th><th>全部档位成交后总份额</th><th>全部档位成交后平均成本</th></tr>${positions.map(x=>`<tr><td>${esc(x.name)}</td><td>${fmt(x.actualQty)}</td><td>${money(x.actualCost)} 元</td><td>${fmt(x.basePrice)} 元</td><td>${fmt(x.plannedQty)}</td><td>${money(x.plannedCost)} 元</td><td>${fmt(x.totalQty)}</td><td>${fmt(x.averageCost)} 元</td></tr>`).join('')}</table></div>${missing.length?`<p class="note dangertext">以下ETF缺少当前价格或有效计划价格，未纳入本次测算：${missing.map(e=>esc(e.name)).join('、')}。请补充价格后重新计算。</p>`:''}`;
+}
+function renderTrades(){let rows=[...state.trades].sort((a,b)=>b.date.localeCompare(a.date));$('tradeList').innerHTML=rows.length?`<div class="tablewrap"><table><tr><th>日期</th><th>ETF</th><th>类型</th><th>价格</th><th>数量</th><th>手续费</th><th>已实现盈亏</th><th>备注</th></tr>${rows.map(t=>`<tr><td>${esc(t.date)}</td><td>${esc(t.name)}</td><td>${t.type==='buy'?'买入':'卖出'}</td><td>${fmt(t.price)}</td><td>${fmt(t.qty)}</td><td>${money(t.fee)}</td><td class="${t.realized>=0?'positive':'negative'}">${t.type==='sell'?money(t.realized):'—'}</td><td>${esc(t.memo)}</td></tr>`).join('')}</table></div>`:'<div class="empty">暂无实际交易记录。</div>'}
+function addTP(){let e=selectedETF($('tpETF').value),p=num($('tpPrice').value),q=num($('tpQty').value);if(!e||p<=0||q<=0||!Number.isInteger(q))return alert('请输入有效目标价和整数份额');e.tpPlans.push({id:'p'+Date.now(),price:p,qty:q});$('tpPrice').value=$('tpQty').value='';save();renderTakeProfit()}
+function renderTakeProfit(){renderSelectors();let e=selectedETF($('tpETF')?.value);if(!e)return $('tpList').innerHTML='<div class="empty">请先添加ETF。</div>';let totalq=e.tpPlans.reduce((s,p)=>s+p.qty,0),proceeds=0,profit=0,rows='';e.tpPlans.slice().sort((a,b)=>a.price-b.price).forEach(p=>{let gain=(p.price-e.cost)*p.qty;proceeds+=p.price*p.qty;profit+=gain;rows+=`<tr><td>${fmt(p.price)}</td><td>${fmt(p.qty)}</td><td>${money(p.price*p.qty)}</td><td class="${gain>=0?'positive':'negative'}">${gain>=0?'+':''}${money(gain)}</td><td><button class="btn small danger" onclick="delTP('${e.id}','${p.id}')">删除</button></td></tr>`});let remain=e.qty-totalq;$('tpList').innerHTML=e.tpPlans.length?`<div class="grid" style="margin-top:12px"><div class="metric"><small>计划卖出份额</small><strong>${fmt(totalq)}</strong></div><div class="metric"><small>预计卖出金额</small><strong>${money(proceeds)}</strong></div><div class="metric"><small>预计卖出盈亏</small><strong class="${profit>=0?'positive':'negative'}">${money(profit)}</strong></div><div class="metric"><small>计划后剩余份额</small><strong class="${remain<0?'negative':''}">${fmt(remain)}</strong></div></div>${remain<0?'<p class="note dangertext">计划卖出份额超过当前真实持仓，请调整。</p>':''}<div class="tablewrap" style="margin-top:12px"><table><tr><th>目标价</th><th>卖出份额</th><th>预计回款</th><th>预计盈亏</th><th></th></tr>${rows}</table></div><p class="note">按当前平均成本估算，未计后续加仓、手续费和实际成交差异；这是计划测算，不是已实现收益。</p>`:'<div class="empty">尚未设置止盈档位。</div>'}
+function delTP(eid,pid){let e=state.etfs.find(x=>x.id===eid);e.tpPlans=e.tpPlans.filter(p=>p.id!==pid);save();renderTakeProfit()}
+function csvEscape(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
+function download(name,blob){let a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function exportJSON(){let snapshot={...state,exportedAt:new Date().toISOString(),app:'ETF仓位管家 V3.0.7'};download('ETF仓位管家_完整备份_'+today()+'.json',new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json'}));state.lastBackup=new Date().toISOString();localStorage.setItem(KEY,JSON.stringify(state));$('lastBackup').textContent='最近导出备份：'+new Date(state.lastBackup).toLocaleString();$('dataStatus').textContent=statusText()}
+function importJSON(ev){let f=ev.target.files[0];if(!f)return;let reader=new FileReader();reader.onload=()=>{try{let incoming=JSON.parse(reader.result);if(!incoming||!Array.isArray(incoming.etfs)||!Array.isArray(incoming.trades))throw Error('文件格式不正确');download('ETF仓位管家_导入前自动备份_'+today()+'.json',new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));if(!confirm('已自动下载本机备份。继续导入将用文件中的数据替换本机数据，是否继续？'))return;state=Object.assign(fresh(),incoming);localStorage.setItem(KEY,JSON.stringify(state));renderAll();alert('数据导入成功')}catch(e){alert('导入失败：'+e.message)}finally{ev.target.value=''}};reader.readAsText(f)}
+function exportCSV(which){let rows=[];let add=(...v)=>rows.push(v.map(csvEscape).join(','));if(which==='holdings'){add('ETF','代码','当前价','成本价','持仓份额','预计资金','预计占比%','实际资金/当前市值','实际投入成本','浮动盈亏','实际占比%');state.etfs.forEach(e=>{let mv=e.price*e.qty,co=e.cost*e.qty;add(e.name,e.code,e.price,e.cost,e.qty,e.budget,state.totalCapital?e.budget/state.totalCapital*100:0,mv,co,mv-co,state.totalCapital?mv/state.totalCapital*100:0)})}if(which==='trades'){add('日期','ETF','类型','价格','数量','手续费','已实现盈亏','备注');state.trades.forEach(t=>add(t.date,t.name,t.type==='buy'?'买入':'卖出',t.price,t.qty,t.fee,t.realized,t.memo))}if(which==='plans'){add('ETF','阶段','触发方式','参考价','跌幅%','计划价格','份额','预计投入');state.etfs.forEach(e=>e.buyPlans.forEach(p=>add(e.name,p.label,p.mode,p.base,p.pct,p.price,p.qty,p.price*p.qty)))}if(which==='takeprofit'){add('ETF','目标价','卖出份额','预计回款','按当前成本估算盈亏');state.etfs.forEach(e=>e.tpPlans.forEach(p=>add(e.name,p.price,p.qty,p.price*p.qty,(p.price-e.cost)*p.qty)))}download('ETF仓位管家_'+which+'_'+today()+'.csv',new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'}))}
+function xmlCell(v){return `<Cell><Data ss:Type="${typeof v==='number'&&Number.isFinite(v)?'Number':'String'}">${esc(v)}</Data></Cell>`}
+function workbookSheet(name,headers,rows){return `<Worksheet ss:Name="${name}"><Table><Row>${headers.map(xmlCell).join('')}</Row>${rows.map(r=>`<Row>${r.map(xmlCell).join('')}</Row>`).join('')}</Table></Worksheet>`}
+function exportWorkbook(){let sheets=[];let mvTotal=state.etfs.reduce((s,e)=>s+e.price*e.qty,0),costTotal=state.etfs.reduce((s,e)=>s+e.cost*e.qty,0),realizedTotal=state.etfs.reduce((s,e)=>s+num(e.realized),0);sheets.push(workbookSheet('账户总览',['项目','金额/数量'],[['总资金',state.totalCapital],['现金',state.cash],['持仓当前市值',mvTotal],['持仓投入成本',costTotal],['浮动盈亏',mvTotal-costTotal],['已实现盈亏',realizedTotal],['资产估算',mvTotal+state.cash],['ETF数量',state.etfs.length]]));let hrows=state.etfs.map(e=>{let mv=e.price*e.qty,c=e.cost*e.qty;return [e.name,e.code,e.price,e.cost,e.qty,e.budget,state.totalCapital?e.budget/state.totalCapital*100:0,mv,c,mv-c,state.totalCapital?mv/state.totalCapital*100:0]});sheets.push(workbookSheet('真实持仓',['ETF','代码','当前价','成本价','份额','预计资金','预计占比%','实际资金/当前市值','实际投入成本','浮动盈亏','实际占比%'],hrows));sheets.push(workbookSheet('交易记录',['日期','ETF','类型','价格','数量','手续费','已实现盈亏','备注'],state.trades.map(t=>[t.date,t.name,t.type==='buy'?'买入':'卖出',t.price,t.qty,t.fee,t.realized,t.memo])));sheets.push(workbookSheet('买入计划',['ETF','阶段','触发方式','参考价','跌幅%','计划价格','份额','预计投入'],state.etfs.flatMap(e=>e.buyPlans.map(p=>[e.name,p.label,p.mode==='decline'?'参考价下跌':'目标价格',p.base,p.pct,p.price,p.qty,p.price*p.qty]))));sheets.push(workbookSheet('止盈计划',['ETF','目标价','卖出份额','预计回款','预计盈亏'],state.etfs.flatMap(e=>e.tpPlans.map(p=>[e.name,p.price,p.qty,p.price*p.qty,(p.price-e.cost)*p.qty]))));let xml=`<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">${sheets.join('')}</Workbook>`;download('ETF仓位管家_投资报表_'+today()+'.xls',new Blob([xml],{type:'application/vnd.ms-excel;charset=utf-8'}))}
+function statusText(){return `当前设备保存ETF ${state.etfs.length}只，交易记录 ${state.trades.length}笔。最后修改：${state.updatedAt?new Date(state.updatedAt).toLocaleString():'—'}。最近备份：${state.lastBackup?new Date(state.lastBackup).toLocaleString():'尚未备份'}`}
+function clearAll(){if(!confirm('确定清空本机全部ETF、计划和交易记录？建议先导出JSON。'))return;state=fresh();localStorage.setItem(KEY,JSON.stringify(state));renderAll()}
+function renderAll(){renderSelectors();renderOverview();renderHoldings();renderPlans();renderDrawdown();renderTrades();renderTakeProfit();$('dataStatus').textContent=statusText();$('lastBackup').textContent='最近备份：'+(state.lastBackup?new Date(state.lastBackup).toLocaleString():'尚未备份')+'；自动保存到本机浏览器。'}
+$('tradeDate').value=today();
+function init(){renderAll();toggleBuyMode();if(state.etfs.length===0){$('planETF').innerHTML=$('tradeETF').innerHTML=$('tpETF').innerHTML=''}}
+init();
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+ window.addEventListener('load', () => {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+ });
+}
+
+</script>
+</body></html>
